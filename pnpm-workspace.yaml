@@ -1,3 +1,9 @@
 packages:
     - 'apps/**'
     - 'packages/*'
+allowBuilds:
+  '@apollo/protobufjs': true
+  '@discordjs/opus': true
+  esbuild: true
+  msgpackr-extract: true
+  youtube-dl-exec: true

@@ -1,4 +1,4 @@
-import { ApolloClient, type DocumentNode, type OperationVariables } from "@apollo/client/core";
+import { ApolloClient, type OperationVariables, type TypedDocumentNode } from "@apollo/client/core";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 
 export class GraphQLClient extends ApolloClient {
@@ -24,13 +24,13 @@ export class GraphQLClient extends ApolloClient {
 
 	protected createQueryMethod<TOperation, TVariables extends OperationVariables, TData>(
 		serviceName: string,
-		query: DocumentNode,
+		query: TypedDocumentNode<TOperation, TVariables>,
 		transform: (data: TOperation) => TData,
 	) {
 		const context = this.getServiceContext(serviceName);
 		return async (variables?: TVariables) => {
 			const data = await this.executeQuery<TOperation>(serviceName, () =>
-				this.query<TOperation, TVariables>({
+				this.query({
 					query,
 					context,
 					...(variables !== undefined && { variables }),

@@ -3,15 +3,15 @@ import { type Config, loadConfig } from "@luferro/config";
 import { shuffle } from "@luferro/utils/data";
 import {
 	ApplicationCommandRegistries,
+	container,
 	LogLevel,
 	RegisterBehavior,
 	SapphireClient,
-	container,
 } from "@sapphire/framework";
+import { type ApplicationEmoji, GatewayIntentBits } from "discord.js";
 import { type GuildQueue, type NodeResolvable, Player, useQueue } from "discord-player";
 import { SpotifyExtractor } from "discord-player-spotify";
-import { YoutubeiExtractor } from "discord-player-youtubei";
-import { type ApplicationEmoji, GatewayIntentBits } from "discord.js";
+import { YoutubeExtractor } from "discord-player-youtubei";
 
 ApplicationCommandRegistries.setDefaultBehaviorWhenNotIdentical(RegisterBehavior.BulkOverwrite);
 
@@ -70,7 +70,7 @@ const client = new SapphireClient({
 });
 
 container.player = new Player(client);
-await container.player.extractors.register(YoutubeiExtractor, { useYoutubeDL: true, generateWithPoToken: true });
+await container.player.extractors.register(YoutubeExtractor, {});
 await container.player.extractors.register(SpotifyExtractor, {});
 await container.player.extractors.register(SoundCloudExtractor, {});
 

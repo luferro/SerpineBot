@@ -18,6 +18,7 @@ const cache = new Cache(new RedisStore(config.get("services.redis.uri")));
 
 declare module "@sapphire/pieces" {
 	interface Container {
+		test: string;
 		config: Config;
 		gql: ExtendedGraphQLClient;
 		db: typeof db;

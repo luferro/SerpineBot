@@ -1,36 +1,12 @@
-FROM node:lts-slim AS builder
-WORKDIR /app
-ARG APP_NAME
-RUN echo "Building app: $APP_NAME"
-RUN npm install -g turbo
-COPY . .
-RUN turbo prune --scope=$APP_NAME --docker
+FROM node:26-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN npm i -g pnpm
 
-
-FROM node:lts-slim AS installer
-WORKDIR /app
-ARG APP_NAME
-RUN echo "Installing app: $APP_NAME"
-RUN corepack enable && corepack prepare pnpm@latest --activate
-COPY --from=builder /app/tsconfig.json .
-COPY --from=builder /app/out/json/ .
-COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
-
-RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
-    && rm -rf /var/lib/apt/lists/*
-ENV YOUTUBE_DL_SKIP_DOWNLOAD=true
-RUN pnpm install --frozen-lockfile
-COPY --from=builder /app/out/full/ .
-RUN pnpm build --filter=$APP_NAME...
-
-FROM node:lts-slim AS runner
-WORKDIR /app
-ARG APP_NAME
-RUN echo "Running app: $APP_NAME"
-RUN corepack enable && corepack prepare pnpm@latest --activate
-RUN apt-get update && \
+FROM base AS runtime-base
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update && \
     apt-get install -y --no-install-recommends \
         curl \
         libnss3 \
@@ -50,6 +26,35 @@ RUN apt-get update && \
     pipx install yt-dlp && \
     rm -rf /var/lib/apt/lists/*
 ENV PATH="/root/.local/bin:$PATH"
+
+FROM base AS builder
+WORKDIR /app
+ARG APP_NAME
+RUN npm i -g turbo
+COPY . .
+RUN turbo prune --scope=$APP_NAME --docker
+
+# ---------- Install + build ----------
+FROM base AS installer
+WORKDIR /app
+ARG APP_NAME
+ENV YOUTUBE_DL_SKIP_DOWNLOAD=true
+ENV YOUTUBE_DL_SKIP_PYTHON_CHECK=1
+
+COPY --from=builder /app/tsconfig.json .
+COPY --from=builder /app/out/json/ .
+COPY --from=builder /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile
+
+COPY --from=builder /app/out/full/ .
+RUN pnpm build --filter=$APP_NAME...
+
+# ---------- Final image ----------
+FROM runtime-base AS runner
+WORKDIR /app
+ENV NODE_ENV=production
 COPY --from=installer /app .
 
 CMD ["pnpm", "start"]

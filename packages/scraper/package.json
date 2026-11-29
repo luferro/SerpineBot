@@ -13,13 +13,13 @@
 	"author": "Luís Ferro",
 	"license": "MIT",
 	"devDependencies": {
-		"@types/node": "^25.9.1",
+		"@types/node": "^26.6.11",
 		"typescript": "^6.0.3"
 	},
 	"dependencies": {
 		"cheerio": "^1.2.0",
-		"fingerprint-injector": "^2.1.82",
-		"header-generator": "^2.1.82",
-		"playwright": "^1.60.0"
+		"fingerprint-injector": "^2.1.90",
+		"header-generator": "^2.1.90",
+		"playwright": "^1.65.1"
 	}
 }

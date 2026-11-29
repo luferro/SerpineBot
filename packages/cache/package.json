@@ -12,11 +12,11 @@
 	"author": "Luís Ferro",
 	"license": "MIT",
 	"devDependencies": {
-		"@types/node": "^25.9.1",
+		"@types/node": "^26.6.11",
 		"typescript": "^6.0.3"
 	},
 	"dependencies": {
-		"@keyv/redis": "^5.1.6",
-		"keyv": "^5.6.0"
+		"@keyv/redis": "^6.1.0",
+		"keyv": "^6.1.0"
 	}
 }

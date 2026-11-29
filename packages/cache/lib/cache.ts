@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
 import KeyvRedis from "@keyv/redis";
-import Keyv, { type StoredDataNoRaw } from "keyv";
+import Keyv from "keyv";
 
 export class RedisStore<T> extends KeyvRedis<T> {}
 
 export class Cache<T> extends Keyv<T> {
 	// biome-ignore lint/suspicious/noExplicitAny: same behaviour as keyv get
-	async getOrRefresh<T = any>(key: string, cb: () => Promise<void>): Promise<StoredDataNoRaw<T>> {
+	async getOrRefresh<T = any>(key: string, cb: () => Promise<void>): Promise<T | undefined> {
 		let value = await this.get<T>(key);
 		if (!value) {
 			await cb();
@@ -24,6 +24,6 @@ export class Cache<T> extends Keyv<T> {
 	}
 }
 
-export function createHash(data: crypto.BinaryLike) {
+export function createHash(data: string | NodeJS.ArrayBufferView) {
 	return crypto.createHash("sha256").update(data).digest("hex");
 }
